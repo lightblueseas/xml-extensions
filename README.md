@@ -99,6 +99,15 @@ BiMap<Character, ObfuscationOperationRule<Character, Character>> rules = XmlDecr
 Which types need a name is in the README of
 [xstream-extensions](https://github.com/astrapi69/xstream-extensions#reading-name-the-types).
 
+## External DTDs and entities
+
+Since 9.0 `XmlExtensions.prettyPrint` and `XsltTransformerExtensions.transform` load no external DTD and no external entity.
+
+- An external entity ends the call with an exception, a `SAXException` or a `TransformerException`.
+- `prettyPrint` does not load an external DTD and prints the xml without it; `transform` ends with a `TransformerException`.
+- What a stylesheet loads itself, with `xsl:include`, `xsl:import` or `document()`, is loaded as before.
+- Whoever needs external parts creates the parser or the `Transformer` with the JDK and allows them there.
+
 ## Running on JDK 25
 
 xml-extensions 9.0 needs JDK 25 or later; 8.2 ran on JDK 11 and later.

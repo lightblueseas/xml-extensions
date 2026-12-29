@@ -26,26 +26,26 @@ package io.github.astrapi69.xsl.transform;
 
 import java.io.File;
 import java.io.OutputStream;
+import java.util.Map;
 import java.util.Objects;
 
+import javax.xml.XMLConstants;
 import javax.xml.transform.Source;
 import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerConfigurationException;
 import javax.xml.transform.TransformerException;
-import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.stream.StreamSource;
 
 import io.github.astrapi69.xml.transform.TransformerFactoryInitializer;
 
 /**
- * The class {@link XsltTransformerExtensions}
+ * The class {@link XsltTransformerExtensions}. An xml or xslt file that refers to an external DTD
+ * or an external entity ends the transformation with a {@link TransformerException}; whoever needs
+ * them creates the {@link Transformer} on their own
  */
 public final class XsltTransformerExtensions
 {
-
-	/** The Constant TRANSFORMER_FACTORY. */
-	private static final TransformerFactory TRANSFORMER_FACTORY = TransformerFactory.newInstance();
 
 	private XsltTransformerExtensions()
 	{
@@ -98,7 +98,9 @@ public final class XsltTransformerExtensions
 		final OutputStream outputStream)
 		throws TransformerConfigurationException, TransformerException
 	{
-		final Transformer transformer = TransformerFactoryInitializer.newTransformer(xsltSource);
+		final Transformer transformer = TransformerFactoryInitializer
+			.newTransformerFactory(Map.of(XMLConstants.ACCESS_EXTERNAL_DTD, ""))
+			.newTransformer(xsltSource);
 		transformer.transform(xmlSource, new StreamResult(outputStream));
 	}
 

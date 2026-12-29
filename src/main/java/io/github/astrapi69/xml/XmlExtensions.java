@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Transformer;
@@ -42,11 +43,11 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 
 import org.apache.commons.io.FileUtils;
+import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
 import io.github.astrapi69.lang.ClassExtensions;
-import io.github.astrapi69.xml.parser.DocumentFactory;
 import io.github.astrapi69.xml.transform.TransformerFactoryInitializer;
 
 /**
@@ -161,9 +162,23 @@ public final class XmlExtensions
 			.newTransformer(Map.of("indent-number", indent, XMLConstants.ACCESS_EXTERNAL_DTD, "",
 				XMLConstants.ACCESS_EXTERNAL_STYLESHEET, ""), Map.of(OutputKeys.INDENT, "yes"));
 		final StringWriter writer = new StringWriter();
-		transformer.transform(new DOMSource(DocumentFactory.newDocument(xmlString)),
-			new StreamResult(writer));
+		transformer.transform(new DOMSource(newDocument(xmlString)), new StreamResult(writer));
 		return writer.toString();
+	}
+
+	/**
+	 * Parses the given xml by itself: an external DTD is not loaded, and a reference to anything
+	 * else outside of the xml ends with a {@link SAXException}. The parser is the one of the JDK,
+	 * since another one on the class path may not know these settings
+	 */
+	private static Document newDocument(final String xmlString)
+		throws ParserConfigurationException, IOException, SAXException
+	{
+		final DocumentBuilderFactory factory = DocumentBuilderFactory.newDefaultNSInstance();
+		factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+		factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+		factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+		return factory.newDocumentBuilder().parse(new InputSource(new StringReader(xmlString)));
 	}
 
 	/**
