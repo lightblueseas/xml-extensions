@@ -144,7 +144,7 @@ public class XmlDecryptionExtensionsTest
 		String text = XmlDecryptionExtensions.readFromFileAsXmlAndHex(xStream, aliases, file,
 			"ISO-8859-1");
 
-		assertEquals(text, "K\ufffdthe");
+		assertEquals(text, "K\u00e4the");
 	}
 
 	/**
