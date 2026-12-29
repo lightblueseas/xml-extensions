@@ -1,11 +1,25 @@
 ## Change log
 ----------------------
 
-Version 8.3-SNAPSHOT
+Version 9.0
 -------------
+
+BREAKING CHANGES:
+
+- JDK 25 is the minimum; 8.2 ran on JDK 11 and later. The README section "Running on JDK 25" names what XStream needs
+  there (#15)
+- XmlExtensions.loadObject(File) and loadObject(String), XmlFrameworkConverter.xstreamToJackson(String) and
+  xstreamToJaxb(String) read XStream's own standard types only. For the types of an application use the methods below; a
+  type that is not named ends the read with a ForbiddenClassException (#17)
+- XmlExtensions.prettyPrint and XsltTransformerExtensions.transform read only what they are given; the README section
+  "External DTDs and entities" says what that means for an xml that needs external parts (#18)
 
 ADDED:
 
+- XmlExtensions.loadXStreamObject(File, Class...) and loadXStreamObject(String, Class...),
+  XmlFrameworkConverter.xstreamToJackson(String, Class...) and xstreamToJaxb(String, Class...),
+  XmlDecryptionExtensions.readFromFileAsXmlAndHex(File, Map, Class...) and (File, Charset, Map, Class...): the caller
+  names the types the xml may hold (#17)
 - releases go to Maven Central through the Central Portal, as in the rest of the family: the
   `com.gradleup.nmcp` plugin uploads, the maintainer releases each deployment in the Portal, and a
   `RELEASE-*` tag runs the new `publish.yml`. The OSSRH staging endpoint this project published to
@@ -15,8 +29,15 @@ ADDED:
 
 CHANGED:
 
-- the build declares a Java toolchain of the version it is built for (11): Gradle and the nmcp
-  plugin run on 17, the library is compiled and tested on 11 (#6)
+- the family libraries are the current ones: file-worker 21.1, jobj-core 10.0, crypt-data 13.4, xml-base 2,
+  xml-jackson-extensions 2.1, jaxb-extensions 2.1, xstream-extensions 2.0; further jackson 2.23.1, xstream 1.4.21,
+  xmlbeans 5.4.1, commons-io 2.22.0, commons-codec 1.23.0 (#15, #17)
+- the build runs on Gradle 9.9.4 with a version catalog, and compares the API with 8.2 (#15)
+
+FIXED:
+
+- XmlExtensions.loadObject closes the file or resource it read (#15)
+- XmlDecryptionExtensions.readFromFileAsXmlAndHex decodes the file in the charset it is given (#16)
 
 Version 8.2
 -------------
