@@ -28,6 +28,7 @@ import static org.testng.Assert.assertEquals;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 import org.apache.commons.codec.DecoderException;
@@ -143,6 +144,69 @@ public class XmlDecryptionExtensionsTest
 
 		String text = XmlDecryptionExtensions.readFromFileAsXmlAndHex(xStream, aliases, file,
 			"ISO-8859-1");
+
+		assertEquals(text, "K\u00e4the");
+	}
+
+	/**
+	 * Test method for {@link XmlDecryptionExtensions#readFromFileAsXmlAndHex(File, Map, Class...)}
+	 *
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred.
+	 * @throws DecoderException
+	 *             is thrown if an odd number or illegal of characters is supplied
+	 */
+	@Test
+	public void testReadFromFileAsXmlAndHexWithNamedTypes() throws IOException, DecoderException
+	{
+		xmlDir = new File(PathFinder.getSrcTestResourcesDir(), "xml");
+		xmlFile = new File(xmlDir, "foo.sor");
+		expected = ObfuscationOperationTestData.getFirstBiMapObfuscationOperationRules();
+		actual = XmlDecryptionExtensions.readFromFileAsXmlAndHex(xmlFile, aliases,
+			ObfuscationOperationRule.class);
+		assertEquals(actual, expected);
+	}
+
+	/**
+	 * Test method for
+	 * {@link XmlDecryptionExtensions#readFromFileAsXmlAndHex(File, java.nio.charset.Charset, Map, Class...)}
+	 *
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred.
+	 * @throws DecoderException
+	 *             is thrown if an odd number or illegal of characters is supplied
+	 */
+	@Test
+	public void testReadFromFileAsXmlAndHexWithNamedTypesAndCharset()
+		throws IOException, DecoderException
+	{
+		xmlDir = new File(PathFinder.getSrcTestResourcesDir(), "xml");
+		xmlFile = new File(xmlDir, "foo.sor");
+		expected = ObfuscationOperationTestData.getFirstBiMapObfuscationOperationRules();
+		actual = XmlDecryptionExtensions.readFromFileAsXmlAndHex(xmlFile, StandardCharsets.UTF_8,
+			aliases, ObfuscationOperationRule.class);
+		assertEquals(actual, expected);
+	}
+
+	/**
+	 * A text written in a charset is read back in the same charset by the method that takes types
+	 *
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred.
+	 * @throws DecoderException
+	 *             is thrown if an odd number or illegal of characters is supplied
+	 */
+	@Test
+	public void testReadFromFileAsXmlAndHexWithNamedTypesInTheCharsetItWasWrittenIn()
+		throws IOException, DecoderException
+	{
+		File file = File.createTempFile("charset", ".hex");
+		file.deleteOnExit();
+		XmlEncryptionExtensions.writeToFileAsXmlAndHex(xStream, aliases, "K\u00e4the", file,
+			"ISO-8859-1");
+
+		String text = XmlDecryptionExtensions.readFromFileAsXmlAndHex(file,
+			StandardCharsets.ISO_8859_1, aliases);
 
 		assertEquals(text, "K\u00e4the");
 	}
