@@ -1,40 +1,33 @@
-
 dependencies {
-    implementation("org.apache.xmlbeans:xmlbeans:$xmlbeansVersion")
-    implementation("com.thoughtworks.xstream:xstream:$xstreamVersion")
-    implementation("com.fasterxml.jackson.core:jackson-databind:$jacksonVersion")
-    implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-xml:$jacksonVersion")
-    implementation("commons-codec:commons-codec:$commonsCodecVersion")
-    implementation("commons-io:commons-io:$commonsIoVersion")
-    implementation("io.github.astrapi69:xml-api:$xmlApiVersion")
-    implementation("io.github.astrapi69:xml-base:$xmlBaseVersion")
-    implementation("io.github.astrapi69:xstream-extensions:$xstreamExtensionsVersion")
-    implementation("io.github.astrapi69:xml-jackson-extensions:$xmlJacksonExtensionsVersion")
-    implementation("io.github.astrapi69:jaxb-extensions:$jaxbExtensionsVersion")
-    implementation("io.github.astrapi69:file-worker:$fileWorkerVersion")
-    implementation("io.github.astrapi69:jobj-core:$jobjCoreVersion")
-    implementation("io.github.astrapi69:crypt-data:$cryptDataVersion")
-    implementation("io.github.astrapi69:crypt-api:$cryptApiVersion")
-    implementation("io.github.astrapi69:throwable:$throwableVersion")
-    implementation("io.github.astrapi69:strategy:$designPatternsVersion")
+    implementation libs.commons.codec
+    implementation libs.commons.io
+    implementation libs.crypt.data
+    implementation libs.file.worker
+    implementation libs.jackson.databind
+    implementation libs.jackson.dataformat.xml
+    implementation libs.jaxb.extensions
+    implementation libs.jobj.core
+    implementation libs.strategy
+    implementation libs.xml.api
+    implementation libs.xml.base
+    implementation libs.xml.jackson.extensions
+    implementation libs.xmlbeans
+    implementation libs.xstream
+    implementation libs.xstream.extensions
 
-    testCompileOnly("org.projectlombok:lombok:$lombokVersion")
-    testAnnotationProcessor("org.projectlombok:lombok:$lombokVersion")
+    testCompileOnly libs.lombok
+    testAnnotationProcessor libs.lombok
 
-    testImplementation("io.github.astrapi69:silly-collection:$sillyCollectionVersion")
-    testImplementation("io.github.astrapi69:silly-bean:$sillyBeanVersion")
-    testImplementation("jakarta.xml.bind:jakarta.xml.bind-api:$jakartaXmlBindApiVersion")
-    testImplementation("org.glassfish.jaxb:jaxb-runtime:$jaxbRuntimeVersion")
-    testImplementation("io.github.astrapi69:xml-api:$xmlApiVersion")
-    testImplementation("io.github.astrapi69:test-object:$testObjectVersion")
-    testImplementation("io.github.astrapi69:checksum-up:$checksumUpVersion")
-    testImplementation("io.github.astrapi69:silly-io:$sillyIoVersion")
-    testImplementation("io.github.astrapi69:velocity-extensions:$velocityExtensionsVersion")
-    testImplementation("org.apache.velocity:velocity:$velocityVersion")
-    testImplementation("com.fasterxml.jackson.datatype:jackson-datatype-guava:$jacksonVersion")
-    testImplementation("com.github.meanbeanlib:meanbean:$meanbeanVersion")
-    testImplementation("org.testng:testng:$testngVersion")
-    testImplementation("org.hamcrest:hamcrest-all:$hamcrestVersion")
-    testImplementation("org.bouncycastle:bcprov-jdk15on:$bouncycastleVersion")
-    testImplementation("nl.jqno.equalsverifier:equalsverifier:$equalsverifierVersion")
+    testImplementation libs.bcprov.jdk18on
+    testImplementation libs.checksum.up
+    testImplementation libs.crypt.api
+    testImplementation libs.guava
+    testImplementation libs.jakarta.xml.bind.api
+    testImplementation libs.meanbean
+    testImplementation libs.silly.bean
+    testImplementation libs.silly.collection
+    testImplementation libs.silly.io
+    testImplementation libs.test.object
+    testImplementation libs.testng
+    testImplementation libs.throwable
 }

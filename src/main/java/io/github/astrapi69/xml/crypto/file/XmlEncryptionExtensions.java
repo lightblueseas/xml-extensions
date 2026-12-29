@@ -33,7 +33,7 @@ import java.util.Objects;
 import com.thoughtworks.xstream.XStream;
 
 import io.github.astrapi69.crypt.data.hex.HexExtensions;
-import io.github.astrapi69.file.write.WriteFileExtensions;
+import io.github.astrapi69.file.write.StoreFileExtensions;
 import io.github.astrapi69.xstream.ObjectToXmlExtensions;
 import io.github.astrapi69.xstream.factory.XStreamFactory;
 
@@ -132,7 +132,7 @@ public final class XmlEncryptionExtensions
 		String xmlString = ObjectToXmlExtensions.toXml(xstream, data, aliases);
 		final String hexXmlString = HexExtensions.encodeHex(xmlString, Charset.forName(charset),
 			true);
-		WriteFileExtensions.writeStringToFile(file, hexXmlString, charset);
+		StoreFileExtensions.toFile(file, hexXmlString, Charset.forName(charset));
 	}
 
 }

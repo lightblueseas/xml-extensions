@@ -72,6 +72,19 @@ Than you can add the dependency to your dependencies:
             ...
         </dependencies>
 
+## Running on JDK 25
+
+xml-extensions 9.0 needs JDK 25 or later; 8.2 ran on JDK 11 and later.
+
+XStream reads and writes a type it has no converter for by reflection, and since version 16 the JDK refuses that for its
+own classes, for instance for `Collections.emptyList()` or `List.of(...)`. Which types that concerns, and what an
+application can do, is in the README of
+[xstream-extensions](https://github.com/astrapi69/xstream-extensions#running-on-jdk-25). This library's own tests run with
+
+```
+--add-opens java.base/java.util=ALL-UNNAMED
+```
+
 ## Note
 
 No animals were harmed in the making of this library.

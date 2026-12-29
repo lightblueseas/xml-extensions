@@ -38,17 +38,16 @@ import javax.xml.transform.TransformerConfigurationException;
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.stream.StreamSource;
 
-import org.apache.commons.lang.StringUtils;
 import org.meanbean.test.BeanTester;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
-import io.github.astrapi69.AbstractTestCase;
 import io.github.astrapi69.collection.array.ArrayFactory;
 import io.github.astrapi69.file.read.ReadFileExtensions;
 import io.github.astrapi69.file.search.PathFinder;
 import io.github.astrapi69.io.StreamExtensions;
+import io.github.astrapi69.test.base.AbstractTestCase;
 
 /**
  * The unit test class for the class {@link XsltTransformerExtensions}
@@ -122,13 +121,13 @@ public class XsltTransformerExtensionsTest extends AbstractTestCase<String, Stri
 		outputFile = PathFinder.getRelativePathTo(resDestDir, "\\.",
 			"io.github.astrapi69.xsl.transform", "output.xml");
 		XsltTransformerExtensions.transform(xmlFile, xsltFile, new FileOutputStream(outputFile));
-		actual = ReadFileExtensions.readFromFile(outputFile);
-		actual = StringUtils.remove(actual, '\r');
-		actual = StringUtils.remove(actual, '\n');
-		actual = StringUtils.remove(actual, ' ');
-		expected = StringUtils.remove(expected, '\r');
-		expected = StringUtils.remove(expected, '\n');
-		expected = StringUtils.remove(expected, ' ');
+		actual = ReadFileExtensions.fromFile(outputFile);
+		actual = actual.replace("\r", "");
+		actual = actual.replace("\n", "");
+		actual = actual.replace(" ", "");
+		expected = expected.replace("\r", "");
+		expected = expected.replace("\n", "");
+		expected = expected.replace(" ", "");
 		assertEquals(actual, expected);
 	}
 
@@ -167,13 +166,13 @@ public class XsltTransformerExtensionsTest extends AbstractTestCase<String, Stri
 		output = StreamExtensions.getOutputStream(outputFile, true);
 
 		XsltTransformerExtensions.transform(xmlFile, xsltFile, output);
-		actual = ReadFileExtensions.readFromFile(outputFile);
-		actual = StringUtils.remove(actual, '\r');
-		actual = StringUtils.remove(actual, '\n');
-		actual = StringUtils.remove(actual, ' ');
-		expected = StringUtils.remove(expected, '\r');
-		expected = StringUtils.remove(expected, '\n');
-		expected = StringUtils.remove(expected, ' ');
+		actual = ReadFileExtensions.fromFile(outputFile);
+		actual = actual.replace("\r", "");
+		actual = actual.replace("\n", "");
+		actual = actual.replace(" ", "");
+		expected = expected.replace("\r", "");
+		expected = expected.replace("\n", "");
+		expected = expected.replace(" ", "");
 		assertEquals(actual, expected);
 	}
 
@@ -216,13 +215,13 @@ public class XsltTransformerExtensionsTest extends AbstractTestCase<String, Stri
 		xmlSource = new StreamSource(xmlIs);
 
 		XsltTransformerExtensions.transform(xmlSource, xsltSource, output);
-		actual = ReadFileExtensions.readFromFile(outputFile);
-		actual = StringUtils.remove(actual, '\r');
-		actual = StringUtils.remove(actual, '\n');
-		actual = StringUtils.remove(actual, ' ');
-		expected = StringUtils.remove(expected, '\r');
-		expected = StringUtils.remove(expected, '\n');
-		expected = StringUtils.remove(expected, ' ');
+		actual = ReadFileExtensions.fromFile(outputFile);
+		actual = actual.replace("\r", "");
+		actual = actual.replace("\n", "");
+		actual = actual.replace(" ", "");
+		expected = expected.replace("\r", "");
+		expected = expected.replace("\n", "");
+		expected = expected.replace(" ", "");
 		assertEquals(actual, expected);
 	}
 
@@ -249,13 +248,13 @@ public class XsltTransformerExtensionsTest extends AbstractTestCase<String, Stri
 
 		XsltTransformerExtensions.transform(xmlFile.getAbsolutePath(), xsltFile.getAbsolutePath(),
 			output);
-		actual = ReadFileExtensions.readFromFile(outputFile);
-		actual = StringUtils.remove(actual, '\r');
-		actual = StringUtils.remove(actual, '\n');
-		actual = StringUtils.remove(actual, ' ');
-		expected = StringUtils.remove(expected, '\r');
-		expected = StringUtils.remove(expected, '\n');
-		expected = StringUtils.remove(expected, ' ');
+		actual = ReadFileExtensions.fromFile(outputFile);
+		actual = actual.replace("\r", "");
+		actual = actual.replace("\n", "");
+		actual = actual.replace(" ", "");
+		expected = expected.replace("\r", "");
+		expected = expected.replace("\n", "");
+		expected = expected.replace(" ", "");
 		assertEquals(actual, expected);
 	}
 
