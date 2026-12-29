@@ -133,9 +133,10 @@ public final class XmlDecryptionExtensions
 		Objects.requireNonNull(xstream);
 		Objects.requireNonNull(aliases);
 		Objects.requireNonNull(selectedFile);
-		final String hexXmlString = ReadFileExtensions.fromFile(selectedFile,
-			Charset.forName(charset));
-		String xmlString = HexExtensions.decodeHex(hexXmlString);
+		final Charset fileCharset = Charset.forName(charset);
+		final String hexXmlString = ReadFileExtensions.fromFile(selectedFile, fileCharset);
+		final String xmlString = new String(HexExtensions.decodeHex(hexXmlString.toCharArray()),
+			fileCharset);
 		return XmlToObjectExtensions.toObject(xstream, xmlString, aliases);
 	}
 

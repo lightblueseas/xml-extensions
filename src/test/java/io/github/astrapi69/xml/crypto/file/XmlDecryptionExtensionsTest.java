@@ -125,6 +125,29 @@ public class XmlDecryptionExtensionsTest
 	}
 
 	/**
+	 * A text written in a charset is read back in the same charset
+	 *
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred.
+	 * @throws DecoderException
+	 *             is thrown if an odd number or illegal of characters is supplied
+	 */
+	@Test
+	public void testReadFromFileAsXmlAndHexInTheCharsetItWasWrittenIn()
+		throws IOException, DecoderException
+	{
+		File file = File.createTempFile("charset", ".hex");
+		file.deleteOnExit();
+		XmlEncryptionExtensions.writeToFileAsXmlAndHex(xStream, aliases, "K\u00e4the", file,
+			"ISO-8859-1");
+
+		String text = XmlDecryptionExtensions.readFromFileAsXmlAndHex(xStream, aliases, file,
+			"ISO-8859-1");
+
+		assertEquals(text, "K\u00e4the");
+	}
+
+	/**
 	 * Test method for {@link XmlDecryptionExtensions}
 	 */
 	@Test
