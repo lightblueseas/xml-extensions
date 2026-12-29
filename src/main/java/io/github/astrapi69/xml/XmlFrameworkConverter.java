@@ -34,6 +34,13 @@ public class XmlFrameworkConverter
 {
 
 	/**
+	 * Instantiates a new {@link XmlFrameworkConverter} object
+	 */
+	public XmlFrameworkConverter()
+	{
+	}
+
+	/**
 	 * Converts the given jackson style xml string(that was previously converted with jackson) to a
 	 * xStream style xml string
 	 *

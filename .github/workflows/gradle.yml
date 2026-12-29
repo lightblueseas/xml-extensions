@@ -1,3 +1,10 @@
+# This workflow uses actions that are not certified by GitHub.
+# They are provided by a third-party and are governed by
+# separate terms of service, privacy policy, and support
+# documentation.
+# This workflow will build a Java project with Gradle and cache/restore any dependencies to improve the workflow execution time
+# For more information see: https://help.github.com/actions/language-and-framework-guides/building-and-testing-java-with-gradle
+
 name: Java CI with Gradle
 
 on:
@@ -5,6 +12,9 @@ on:
     branches: [ develop ]
   pull_request:
     branches: [ develop ]
+  # a test written before its code runs red on a branch of its own, pushed for that run alone and
+  # deleted after it, without a pull request, and so does a measurement of the build
+  workflow_dispatch:
 
 jobs:
   build:
@@ -12,15 +22,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Java
         uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
         with:
-          # Gradle and the nmcp plugin run on 17; the library is compiled and tested on the 11
-          # toolchain it is built for, which Gradle finds through JAVA_HOME_11_X64
-          java-version: |
-            11
-            17
+          java-version-file: '.sdkmanrc'
           distribution: 'temurin'
       - name: Setup Gradle
         # v5.0.2, not v6: from v6 the action bundles a proprietary caching component (the maintainer's decision F2, 2026-11-20).
@@ -28,7 +35,19 @@ jobs:
         # download-and-submit setup; this workflow generates and submits in one job. Do not switch to download-and-submit.
         uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       - name: Execute Gradle build
-        run: ./gradlew build -Porg.gradle.java.installations.fromEnv=JAVA_HOME_11_X64
+        run: ./gradlew build
+      - name: Upload the test reports
+        # always, not only on failure: a green run whose results are thrown away with the job
+        # cannot be checked afterwards
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports
+          path: |
+            build/test-results
+            build/reports/tests
+            build/reports/japicmp
+          retention-days: 14
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }} # not required for public repos

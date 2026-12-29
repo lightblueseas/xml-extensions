@@ -1,18 +1,19 @@
-
 test {
     useTestNG()
+    // XStream has no converter for the JDK's empty collections and reads them by reflection, which
+    // the JDK refuses since 16 unless java.util is opened. An application that writes or reads such an
+    // object needs the same flag, see "Running on JDK 25" in the README
+    jvmArgs "--add-opens", "java.base/java.util=ALL-UNNAMED"
+}
+
+jacoco {
+    toolVersion = '0.8.16'
 }
 
 jacocoTestReport {
     reports {
         xml.required.set(true)
         html.required.set(true)
-    }
-    afterEvaluate {
-        classDirectories.setFrom(files(classDirectories.files.collect {
-            fileTree(dir: it,
-                    exclude: ["io/github/astrapi69/xml/node/NodeType.class"])
-        }))
     }
 }
 

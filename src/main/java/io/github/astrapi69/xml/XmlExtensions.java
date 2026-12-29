@@ -28,20 +28,26 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
+import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Objects;
 
+import javax.xml.XMLConstants;
 import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerException;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
 
 import org.apache.commons.io.FileUtils;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
-import io.github.astrapi69.file.read.ReadFileExtensions;
 import io.github.astrapi69.lang.ClassExtensions;
-import io.github.astrapi69.xml.parser.DocumentExtensions;
 import io.github.astrapi69.xml.parser.DocumentFactory;
+import io.github.astrapi69.xml.transform.TransformerFactoryInitializer;
 
 /**
  * The class {@link XmlExtensions}
@@ -79,8 +85,10 @@ public final class XmlExtensions
 	 */
 	public static <T> T loadObject(final File xmlFile) throws IOException
 	{
-		final InputStream is = FileUtils.openInputStream(xmlFile);
-		return loadObject(is);
+		try (InputStream is = FileUtils.openInputStream(xmlFile))
+		{
+			return loadObject(is);
+		}
 	}
 
 	/**
@@ -100,8 +108,10 @@ public final class XmlExtensions
 	public static <T> T loadObject(final File xmlFile, final Class<T> clazz) throws IOException
 	{
 		Objects.requireNonNull(clazz);
-		final InputStream is = FileUtils.openInputStream(xmlFile);
-		return loadObject(is, clazz);
+		try (InputStream is = FileUtils.openInputStream(xmlFile))
+		{
+			return loadObject(is, clazz);
+		}
 	}
 
 	/**
@@ -145,7 +155,14 @@ public final class XmlExtensions
 	public static String prettyPrint(final String xmlString, int indent)
 		throws ParserConfigurationException, IOException, SAXException, TransformerException
 	{
-		return DocumentExtensions.toString(DocumentFactory.newDocument(xmlString), indent);
+		// not DocumentExtensions.toString of xml-base: since 2 it leaves out the xml declaration
+		final Transformer transformer = TransformerFactoryInitializer
+			.newTransformer(Map.of("indent-number", indent, XMLConstants.ACCESS_EXTERNAL_DTD, "",
+				XMLConstants.ACCESS_EXTERNAL_STYLESHEET, ""), Map.of(OutputKeys.INDENT, "yes"));
+		final StringWriter writer = new StringWriter();
+		transformer.transform(new DOMSource(DocumentFactory.newDocument(xmlString)),
+			new StreamResult(writer));
+		return writer.toString();
 	}
 
 	/**
@@ -163,7 +180,7 @@ public final class XmlExtensions
 	private static <T> T loadObject(final InputStream is) throws IOException
 	{
 		return io.github.astrapi69.xstream.XmlToObjectExtensions
-			.toObject(ReadFileExtensions.inputStream2String(is));
+			.toObject(new String(is.readAllBytes(), StandardCharsets.UTF_8));
 	}
 
 	/**
@@ -184,7 +201,7 @@ public final class XmlExtensions
 	{
 		Objects.requireNonNull(is);
 		Objects.requireNonNull(clazz);
-		final String xmlString = ReadFileExtensions.inputStream2String(is);
+		final String xmlString = new String(is.readAllBytes(), StandardCharsets.UTF_8);
 		return io.github.astrapi69.xml.jackson.XmlToObjectExtensions.toObject(xmlString, clazz);
 	}
 
@@ -202,8 +219,10 @@ public final class XmlExtensions
 	 */
 	public static <T> T loadObject(final String xmlFileName) throws IOException
 	{
-		final InputStream is = ClassExtensions.getResourceAsStream(xmlFileName);
-		return loadObject(is);
+		try (InputStream is = ClassExtensions.getResourceAsStream(xmlFileName))
+		{
+			return loadObject(is);
+		}
 	}
 
 	/**
@@ -224,8 +243,10 @@ public final class XmlExtensions
 		throws IOException
 	{
 		Objects.requireNonNull(clazz);
-		final InputStream is = ClassExtensions.getResourceAsStream(xmlFileName);
-		return loadObject(is, clazz);
+		try (InputStream is = ClassExtensions.getResourceAsStream(xmlFileName))
+		{
+			return loadObject(is, clazz);
+		}
 	}
 
 	/**
