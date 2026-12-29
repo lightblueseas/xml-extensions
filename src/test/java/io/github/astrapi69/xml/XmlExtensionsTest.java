@@ -31,6 +31,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.xml.parsers.ParserConfigurationException;
@@ -131,13 +132,13 @@ public class XmlExtensionsTest
 	}
 
 	/**
-	 * Test method for {@link XmlExtensions#loadObject(File)}.
+	 * Test method for {@link XmlExtensions#loadXStreamObject(File, Class...)}.
 	 *
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred.
 	 */
 	@Test
-	public void testLoadObjectFile() throws IOException
+	public void testLoadXStreamObjectFile() throws IOException
 	{
 		Employee actual;
 		Employee expected;
@@ -151,20 +152,20 @@ public class XmlExtensionsTest
 		employee = Employee.builder().id("23").person(person).subOrdinates(new HashSet<>()).build();
 
 		xmlFile = PathFinder.getRelativePath(PathFinder.getSrcTestResourcesDir(), "newtest.xml");
-		actual = XmlExtensions.loadObject(xmlFile);
+		actual = XmlExtensions.loadXStreamObject(xmlFile, Employee.class);
 		assertNotNull(actual);
 		expected = employee;
 		assertEquals(actual, expected);
 	}
 
 	/**
-	 * Test method for {@link XmlExtensions#loadObject(String)}.
+	 * Test method for {@link XmlExtensions#loadXStreamObject(String, Class...)}.
 	 *
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred
 	 */
 	@Test
-	public void testLoadObjectString() throws IOException
+	public void testLoadXStreamObjectString() throws IOException
 	{
 		Employee actual;
 		Employee expected;
@@ -176,10 +177,37 @@ public class XmlExtensionsTest
 
 		employee = Employee.builder().id("23").person(person).build();
 
-		actual = XmlExtensions.loadObject("newtest.xml");
+		actual = XmlExtensions.loadXStreamObject("newtest.xml", Employee.class);
 		assertNotNull(actual);
 		expected = employee;
 		assertEquals(actual, expected);
+	}
+
+	/**
+	 * Test method for {@link XmlExtensions#loadObject(File)}
+	 *
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred
+	 */
+	@Test
+	public void testLoadObjectFileWithAStandardType() throws IOException
+	{
+		List<String> actual = XmlExtensions.loadObject(
+			PathFinder.getRelativePath(PathFinder.getSrcTestResourcesDir(), "countries.xml"));
+		assertEquals(actual, List.of("france", "greece"));
+	}
+
+	/**
+	 * Test method for {@link XmlExtensions#loadObject(String)}
+	 *
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred
+	 */
+	@Test
+	public void testLoadObjectStringWithAStandardType() throws IOException
+	{
+		List<String> actual = XmlExtensions.loadObject("countries.xml");
+		assertEquals(actual, List.of("france", "greece"));
 	}
 
 	/**

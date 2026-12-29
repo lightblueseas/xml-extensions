@@ -72,6 +72,33 @@ Than you can add the dependency to your dependencies:
             ...
         </dependencies>
 
+## Reading with XStream: name the types
+
+Since 9.0 whoever reads an xml with XStream names the types it may hold. The standard types of XStream need no name: texts,
+numbers, dates, lists and maps, and whatever is an enum, an array, a collection, a map, a number or a throwable, your own
+included.
+
+```java
+Employee employee = XmlExtensions.loadXStreamObject(xmlFile, Employee.class);
+String jackson = XmlFrameworkConverter.xstreamToJackson(xml, Employee.class);
+String jaxb = XmlFrameworkConverter.xstreamToJaxb(xml, Club.class, Person.class);
+BiMap<Character, ObfuscationOperationRule<Character, Character>> rules = XmlDecryptionExtensions
+    .readFromFileAsXmlAndHex(file, aliases, ObfuscationOperationRule.class);
+```
+
+- A type is named when the xml names it: the root, the entries of a list or a map, and a `class` attribute. The type of a
+  field that is declared as exactly this type needs no name.
+- Any other type that is not named ends the read with a `ForbiddenClassException`, whose message is the name of the type.
+  Inside a type that reads itself with `readObject`, as `HashBiMap` does, that exception is the cause of a
+  `ConversionException`.
+- An alias is a name for a type and allows no type.
+- `readFromFileAsXmlAndHex` with wildcards builds the types the wildcards name, and with an `XStream` the types its caller
+  allowed on it.
+- `XmlExtensions.loadObject(file, Employee.class)` reads with Jackson, as before.
+
+Which types need a name is in the README of
+[xstream-extensions](https://github.com/astrapi69/xstream-extensions#reading-name-the-types).
+
 ## Running on JDK 25
 
 xml-extensions 9.0 needs JDK 25 or later; 8.2 ran on JDK 11 and later.
