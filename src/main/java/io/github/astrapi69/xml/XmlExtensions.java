@@ -28,20 +28,27 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
+import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Objects;
 
+import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerException;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
 
 import org.apache.commons.io.FileUtils;
+import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
-import io.github.astrapi69.file.read.ReadFileExtensions;
 import io.github.astrapi69.lang.ClassExtensions;
-import io.github.astrapi69.xml.parser.DocumentExtensions;
-import io.github.astrapi69.xml.parser.DocumentFactory;
+import io.github.astrapi69.xml.transform.TransformerFactoryInitializer;
 
 /**
  * The class {@link XmlExtensions}
@@ -67,7 +74,8 @@ public final class XmlExtensions
 
 	/**
 	 * Load from the given file name that should represent an xml file and transform it to the
-	 * generic type object.
+	 * generic type object. Only XStream's own standard types are built, the types of an application
+	 * are given to {@link #loadXStreamObject(File, Class...)}
 	 *
 	 * @param <T>
 	 *            the generic type
@@ -79,8 +87,10 @@ public final class XmlExtensions
 	 */
 	public static <T> T loadObject(final File xmlFile) throws IOException
 	{
-		final InputStream is = FileUtils.openInputStream(xmlFile);
-		return loadObject(is);
+		try (InputStream is = FileUtils.openInputStream(xmlFile))
+		{
+			return loadXStreamObject(is);
+		}
 	}
 
 	/**
@@ -100,8 +110,10 @@ public final class XmlExtensions
 	public static <T> T loadObject(final File xmlFile, final Class<T> clazz) throws IOException
 	{
 		Objects.requireNonNull(clazz);
-		final InputStream is = FileUtils.openInputStream(xmlFile);
-		return loadObject(is, clazz);
+		try (InputStream is = FileUtils.openInputStream(xmlFile))
+		{
+			return loadObject(is, clazz);
+		}
 	}
 
 	/**
@@ -145,25 +157,28 @@ public final class XmlExtensions
 	public static String prettyPrint(final String xmlString, int indent)
 		throws ParserConfigurationException, IOException, SAXException, TransformerException
 	{
-		return DocumentExtensions.toString(DocumentFactory.newDocument(xmlString), indent);
+		// not DocumentExtensions.toString of xml-base: since 2 it leaves out the xml declaration
+		final Transformer transformer = TransformerFactoryInitializer
+			.newTransformer(Map.of("indent-number", indent, XMLConstants.ACCESS_EXTERNAL_DTD, "",
+				XMLConstants.ACCESS_EXTERNAL_STYLESHEET, ""), Map.of(OutputKeys.INDENT, "yes"));
+		final StringWriter writer = new StringWriter();
+		transformer.transform(new DOMSource(newDocument(xmlString)), new StreamResult(writer));
+		return writer.toString();
 	}
 
 	/**
-	 * Load from the given input stream that should represent an xml file and transform it to the
-	 * generic type object.
-	 *
-	 * @param <T>
-	 *            the generic type
-	 * @param is
-	 *            the input stream
-	 * @return the object from the given input stream.
-	 * @throws IOException
-	 *             Signals that an I/O exception has occurred.
+	 * Parses the given xml by itself: an external DTD is not loaded, and a reference to anything
+	 * else outside of the xml ends with a {@link SAXException}. The parser is the one of the JDK,
+	 * since another one on the class path may not know these settings
 	 */
-	private static <T> T loadObject(final InputStream is) throws IOException
+	private static Document newDocument(final String xmlString)
+		throws ParserConfigurationException, IOException, SAXException
 	{
-		return io.github.astrapi69.xstream.XmlToObjectExtensions
-			.toObject(ReadFileExtensions.inputStream2String(is));
+		final DocumentBuilderFactory factory = DocumentBuilderFactory.newDefaultNSInstance();
+		factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+		factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+		factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+		return factory.newDocumentBuilder().parse(new InputSource(new StringReader(xmlString)));
 	}
 
 	/**
@@ -184,13 +199,14 @@ public final class XmlExtensions
 	{
 		Objects.requireNonNull(is);
 		Objects.requireNonNull(clazz);
-		final String xmlString = ReadFileExtensions.inputStream2String(is);
+		final String xmlString = new String(is.readAllBytes(), StandardCharsets.UTF_8);
 		return io.github.astrapi69.xml.jackson.XmlToObjectExtensions.toObject(xmlString, clazz);
 	}
 
 	/**
 	 * Load from the given file name that should represent an xml file and transform it to the
-	 * generic type object.
+	 * generic type object. Only XStream's own standard types are built, the types of an application
+	 * are given to {@link #loadXStreamObject(String, Class...)}
 	 *
 	 * @param <T>
 	 *            the generic type
@@ -202,8 +218,10 @@ public final class XmlExtensions
 	 */
 	public static <T> T loadObject(final String xmlFileName) throws IOException
 	{
-		final InputStream is = ClassExtensions.getResourceAsStream(xmlFileName);
-		return loadObject(is);
+		try (InputStream is = ClassExtensions.getResourceAsStream(xmlFileName))
+		{
+			return loadXStreamObject(is);
+		}
 	}
 
 	/**
@@ -224,8 +242,63 @@ public final class XmlExtensions
 		throws IOException
 	{
 		Objects.requireNonNull(clazz);
-		final InputStream is = ClassExtensions.getResourceAsStream(xmlFileName);
-		return loadObject(is, clazz);
+		try (InputStream is = ClassExtensions.getResourceAsStream(xmlFileName))
+		{
+			return loadObject(is, clazz);
+		}
+	}
+
+	/**
+	 * Loads the object of the given xml file with XStream. The xml may name the given types and
+	 * XStream's own standard types; any other type it names ends the read
+	 *
+	 * @param <T>
+	 *            the generic type
+	 * @param xmlFile
+	 *            the xml file
+	 * @param allowedTypes
+	 *            the types that may be built besides XStream's own standard types
+	 * @return the object from the given xml file
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred
+	 */
+	public static <T> T loadXStreamObject(final File xmlFile, final Class<?>... allowedTypes)
+		throws IOException
+	{
+		try (InputStream is = FileUtils.openInputStream(xmlFile))
+		{
+			return loadXStreamObject(is, allowedTypes);
+		}
+	}
+
+	/**
+	 * Loads the object of the given xml resource on the class path with XStream. The xml may name
+	 * the given types and XStream's own standard types; any other type it names ends the read
+	 *
+	 * @param <T>
+	 *            the generic type
+	 * @param xmlFileName
+	 *            the name of the xml resource
+	 * @param allowedTypes
+	 *            the types that may be built besides XStream's own standard types
+	 * @return the object from the given xml resource
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred
+	 */
+	public static <T> T loadXStreamObject(final String xmlFileName, final Class<?>... allowedTypes)
+		throws IOException
+	{
+		try (InputStream is = ClassExtensions.getResourceAsStream(xmlFileName))
+		{
+			return loadXStreamObject(is, allowedTypes);
+		}
+	}
+
+	private static <T> T loadXStreamObject(final InputStream is, final Class<?>... allowedTypes)
+		throws IOException
+	{
+		return io.github.astrapi69.xstream.XmlToObjectExtensions
+			.toObject(new String(is.readAllBytes(), StandardCharsets.UTF_8), allowedTypes);
 	}
 
 	/**

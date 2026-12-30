@@ -27,6 +27,7 @@ package io.github.astrapi69.xml.crypto.file;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Objects;
 
@@ -60,7 +61,8 @@ public final class XmlDecryptionExtensions
 	 * @param selectedFile
 	 *            the selected file to read
 	 * @param allowTypesByWildcard
-	 *            the allow types by wildcard
+	 *            the names of the types that may be built besides XStream's own standard types,
+	 *            with wildcards
 	 * @return the generic data object
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred.
@@ -85,7 +87,7 @@ public final class XmlDecryptionExtensions
 	 * @param <T>
 	 *            the generic type of the data object
 	 * @param xstream
-	 *            the {@link XStream} object
+	 *            the {@link XStream} object. Its caller decides which types it may build
 	 * @param aliases
 	 *            the aliases for the {@link XStream} object
 	 * @param selectedFile
@@ -113,7 +115,7 @@ public final class XmlDecryptionExtensions
 	 * @param <T>
 	 *            the generic type of the data object
 	 * @param xstream
-	 *            the {@link XStream} object
+	 *            the {@link XStream} object. Its caller decides which types it may build
 	 * @param aliases
 	 *            the aliases for the {@link XStream} object
 	 * @param selectedFile
@@ -133,10 +135,73 @@ public final class XmlDecryptionExtensions
 		Objects.requireNonNull(xstream);
 		Objects.requireNonNull(aliases);
 		Objects.requireNonNull(selectedFile);
-		final String hexXmlString = ReadFileExtensions.readFromFile(selectedFile,
-			Charset.forName(charset));
-		String xmlString = HexExtensions.decodeHex(hexXmlString);
+		final Charset fileCharset = Charset.forName(charset);
+		final String hexXmlString = ReadFileExtensions.fromFile(selectedFile, fileCharset);
+		final String xmlString = new String(HexExtensions.decodeHex(hexXmlString.toCharArray()),
+			fileCharset);
 		return XmlToObjectExtensions.toObject(xstream, xmlString, aliases);
+	}
+
+	/**
+	 * Read from file the data object that was before saved as xml and encoded into a hexadecimal
+	 * {@link String} object. The xml may name the given types and XStream's own standard types; any
+	 * other type it names ends the read
+	 *
+	 * @param <T>
+	 *            the generic type of the data object
+	 * @param selectedFile
+	 *            the selected file to read, in UTF-8
+	 * @param aliases
+	 *            the aliases for the {@link XStream} object. An alias is a name for a type and
+	 *            allows no type
+	 * @param allowedTypes
+	 *            the types that may be built besides XStream's own standard types
+	 * @return the generic data object
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred.
+	 * @throws DecoderException
+	 *             is thrown if an odd number or illegal of characters is supplied
+	 */
+	public static <T> T readFromFileAsXmlAndHex(final File selectedFile,
+		final Map<String, Class<?>> aliases, final Class<?>... allowedTypes)
+		throws IOException, DecoderException
+	{
+		return readFromFileAsXmlAndHex(selectedFile, StandardCharsets.UTF_8, aliases, allowedTypes);
+	}
+
+	/**
+	 * Read from file the data object that was before saved as xml and encoded into a hexadecimal
+	 * {@link String} object. The xml may name the given types and XStream's own standard types; any
+	 * other type it names ends the read
+	 *
+	 * @param <T>
+	 *            the generic type of the data object
+	 * @param selectedFile
+	 *            the selected file to read
+	 * @param charset
+	 *            the charset the file was written in
+	 * @param aliases
+	 *            the aliases for the {@link XStream} object. An alias is a name for a type and
+	 *            allows no type
+	 * @param allowedTypes
+	 *            the types that may be built besides XStream's own standard types
+	 * @return the generic data object
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred.
+	 * @throws DecoderException
+	 *             is thrown if an odd number or illegal of characters is supplied
+	 */
+	public static <T> T readFromFileAsXmlAndHex(final File selectedFile, final Charset charset,
+		final Map<String, Class<?>> aliases, final Class<?>... allowedTypes)
+		throws IOException, DecoderException
+	{
+		Objects.requireNonNull(selectedFile);
+		Objects.requireNonNull(charset);
+		Objects.requireNonNull(aliases);
+		final String hexXmlString = ReadFileExtensions.fromFile(selectedFile, charset);
+		final String xmlString = new String(HexExtensions.decodeHex(hexXmlString.toCharArray()),
+			charset);
+		return XmlToObjectExtensions.toObject(xmlString, aliases, allowedTypes);
 	}
 
 }

@@ -94,7 +94,7 @@ public class XmlFrameworkConverterTest
 	}
 
 	/**
-	 * Test method for {@link XmlFrameworkConverter#xstreamToJaxb(String)}
+	 * Test method for {@link XmlFrameworkConverter#xstreamToJaxb(String, Class...)}
 	 */
 	@Test
 	public void testXstreamToJaxb() throws JsonProcessingException
@@ -112,7 +112,8 @@ public class XmlFrameworkConverterTest
 			+ "    </io.github.astrapi69.jaxb.Person>\n" + "  </personsList>\n"
 			+ "  <name>StarPiece</name>\n" + "  <location>Greece/Katerini</location>\n"
 			+ "</io.github.astrapi69.jaxb.Club>";
-		actual = XmlFrameworkConverter.xstreamToJaxb(expected);
+		actual = XmlFrameworkConverter.xstreamToJaxb(expected, Club.class,
+			io.github.astrapi69.jaxb.Person.class);
 
 		expected = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
 			+ "<ns2:club xmlns:ns2=\"io.github.astrapi69.jaxb\">\n" + "    <personList>\n"
@@ -128,7 +129,7 @@ public class XmlFrameworkConverterTest
 	}
 
 	/**
-	 * Test method for {@link XmlFrameworkConverter#xstreamToJackson(String)}
+	 * Test method for {@link XmlFrameworkConverter#xstreamToJackson(String, Class...)}
 	 */
 	@Test
 	public void testXstreamToJackson() throws JsonProcessingException
@@ -139,7 +140,7 @@ public class XmlFrameworkConverterTest
 			+ "  <person>\n" + "    <about></about>\n" + "    <gender>FEMALE</gender>\n"
 			+ "    <name>Anna</name>\n" + "    <nickname></nickname>\n" + "  </person>\n"
 			+ "  <subOrdinates/>\n" + "</io.github.astrapi69.test.object.Employee>";
-		actual = XmlFrameworkConverter.xstreamToJackson(expected);
+		actual = XmlFrameworkConverter.xstreamToJackson(expected, Employee.class);
 
 		expected = "<Employee>\n" + "  <id>23</id>\n" + "  <person>\n" + "    <about></about>\n"
 			+ "    <gender>FEMALE</gender>\n" + "    <married/>\n" + "    <name>Anna</name>\n"
@@ -159,8 +160,7 @@ public class XmlFrameworkConverterTest
 		File xmlFile;
 		// new scenario...
 		xmlFile = new File(PathFinder.getSrcTestResourcesDir(), "club-jaxb.xml");
-		expected = RuntimeExceptionDecorator
-			.decorate(() -> ReadFileExtensions.readFromFile(xmlFile));
+		expected = RuntimeExceptionDecorator.decorate(() -> ReadFileExtensions.fromFile(xmlFile));
 		actual = XmlFrameworkConverter.jaxbToXstream(expected, Club.class);
 
 		expected = "<io.github.astrapi69.jaxb.Club>\n" + "  <personsList>\n"
@@ -187,8 +187,7 @@ public class XmlFrameworkConverterTest
 		File xmlFile;
 		// new scenario...
 		xmlFile = new File(PathFinder.getSrcTestResourcesDir(), "club-jaxb.xml");
-		expected = RuntimeExceptionDecorator
-			.decorate(() -> ReadFileExtensions.readFromFile(xmlFile));
+		expected = RuntimeExceptionDecorator.decorate(() -> ReadFileExtensions.fromFile(xmlFile));
 		actual = XmlFrameworkConverter.jaxbToJackson(expected, Club.class);
 
 		expected = "<Club>\n" + "  <personsList>\n" + "    <personsList>\n"
