@@ -14,10 +14,10 @@ GRADLE := JAVA_HOME=$(JAVA_HOME) ./gradlew
 
 .PHONY: help build build-fast test clean spotless spotless-java spotless-misc pitest \
 	jacoco-report jar javadoc dependencies dependency-updates version-catalog-format \
-	version-catalog-update publish-local publish-central tag-release install-hooks
+	version-catalog-update publish-local publish-central tag-release
 
 help:
-	@echo "crypt-data - make targets"
+	@echo "xml-extensions - make targets"
 	@echo ""
 	@echo "  build                   clean build: tests, Jacoco, Spotless check and the API check (the everyday gate)"
 	@echo "  build-fast              assemble without running tests"
@@ -41,8 +41,6 @@ help:
 	@echo "  publish-local           install into the local Maven repository"
 	@echo "  publish-central         upload to Maven Central (needs CONFIRM=yes)"
 	@echo "  tag-release             PUBLISHES: the RELEASE tag triggers publish.yml (needs CONFIRM=yes)"
-	@echo ""
-	@echo "  install-hooks           point git at .githooks (once per clone or worktree)"
 
 build:
 	$(GRADLE) clean build
@@ -110,7 +108,3 @@ tag-release:
 		echo "to Maven Central. Re-run with CONFIRM=yes if that is intended."; \
 		exit 1; }
 	$(GRADLE) tagRelease
-
-install-hooks:
-	git config core.hooksPath .githooks
-	@echo "git hooks: .githooks"
