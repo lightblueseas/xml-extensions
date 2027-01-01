@@ -101,7 +101,8 @@ Which types need a name is in the README of
 
 ## External DTDs and entities
 
-Since 9.0 `XmlExtensions.prettyPrint` and `XsltTransformerExtensions.transform` load no external DTD and no external entity.
+`XmlExtensions.prettyPrint` since 9.0 and `XsltTransformerExtensions.transform` since 9.1 load no external DTD and no external
+entity.
 
 - An external entity ends the call with an exception, a `SAXException` or a `TransformerException`.
 - `prettyPrint` does not load an external DTD and prints the xml without it; `transform` ends with a `TransformerException`.
