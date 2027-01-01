@@ -1,8 +1,14 @@
 ## Change log
 ----------------------
 
-Version 9.1-SNAPSHOT
+Version 9.1
 -------------
+
+CHANGED:
+
+- xml-base is 3.0, and XsltTransformerExtensions.transform creates its transformer with it. Whoever calls xml-base in the
+  same application reads its CHANGELOG first, since 3.0 is a new major version (#26)
+- the javadoc jar carries no web fonts; a browser shows the pages in its own (#25)
 
 Version 9.0
 -------------
