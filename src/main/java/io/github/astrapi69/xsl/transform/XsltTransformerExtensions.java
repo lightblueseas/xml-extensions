@@ -26,10 +26,8 @@ package io.github.astrapi69.xsl.transform;
 
 import java.io.File;
 import java.io.OutputStream;
-import java.util.Map;
 import java.util.Objects;
 
-import javax.xml.XMLConstants;
 import javax.xml.transform.Source;
 import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerConfigurationException;
@@ -98,9 +96,7 @@ public final class XsltTransformerExtensions
 		final OutputStream outputStream)
 		throws TransformerConfigurationException, TransformerException
 	{
-		final Transformer transformer = TransformerFactoryInitializer
-			.newTransformerFactory(Map.of(XMLConstants.ACCESS_EXTERNAL_DTD, ""))
-			.newTransformer(xsltSource);
+		final Transformer transformer = TransformerFactoryInitializer.newTransformer(xsltSource);
 		transformer.transform(xmlSource, new StreamResult(outputStream));
 	}
 
