@@ -1,6 +1,15 @@
 ## Change log
 ----------------------
 
+Version 9.1
+-------------
+
+CHANGED:
+
+- xml-base is 3.0, and XsltTransformerExtensions.transform creates its transformer with it. Whoever calls xml-base in the
+  same application reads its CHANGELOG first, since 3.0 is a new major version (#26)
+- the javadoc jar carries no web fonts; a browser shows the pages in its own (#25)
+
 Version 9.0
 -------------
 
@@ -10,7 +19,8 @@ BREAKING CHANGES:
   there (#15)
 - XmlExtensions.loadObject(File) and loadObject(String), XmlFrameworkConverter.xstreamToJackson(String) and
   xstreamToJaxb(String) read XStream's own standard types only. For the types of an application use the methods below; a
-  type that is not named ends the read with a ForbiddenClassException (#17)
+  type that is not named ends the read with a ForbiddenClassException (#17,
+  [advisory](https://github.com/lightblueseas/xml-extensions/security/advisories/GHSA-98p7-vx64-657m))
 - XmlExtensions.prettyPrint and XsltTransformerExtensions.transform read only what they are given; the README section
   "External DTDs and entities" says what that means for an xml that needs external parts (#18)
 
